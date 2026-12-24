@@ -1,0 +1,31 @@
+================================================================================
+p05-jenkins-cicd-nodejs-pipeline — JENKINS GITOPS + ARGOCD RUNBOOK
+================================================================================
+
+1. Required Jenkins Credentials
+   - sonarqube-token  (Secret text)
+   - dockerhub-creds  (Username/Password)
+   - github-creds     (Username/Password — PAT with repo write scope)
+   - slack-webhook-url (Secret text)
+
+2. Create GitOps Pipeline Job
+   - Name: p05-node-cicd-gitops
+   - Script Path: Jenkinsfile.gitops
+
+3. Deploy ArgoCD ApplicationSet
+   kubectl apply -f argocd/applicationset.yaml
+   kubectl get applications -n argocd | grep p05
+
+4. Expected GitOps Flow
+   - Jenkins builds, scans, pushes v1.0.<BUILD_NUMBER> to Docker Hub.
+   - Jenkins updates k8s/overlays/dev/kustomization.yaml and pushes to main
+     with commit message:
+       "chore(gitops): bump p05 dev image to v1.0.<BUILD_NUMBER> [skip ci]"
+   - ArgoCD (https://192.168.97.202/) detects the drift and auto-syncs p05-dev.
+
+5. Promote to Higher Environments
+   - Update newTag in k8s/overlays/qa/kustomization.yaml (via PR) -> ArgoCD syncs.
+   - Repeat sequentially: perf -> uat -> pre-prod -> prod.
+
+
+#### Note: Prevents infinite CI loops by appending [skip ci] to Jenkins's automated GitOps commit.

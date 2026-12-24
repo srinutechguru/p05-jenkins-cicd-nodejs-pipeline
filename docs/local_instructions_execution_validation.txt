@@ -1,0 +1,42 @@
+================================================================================
+p05-jenkins-cicd-nodejs-pipeline — LOCAL & KIND (cka) RUNBOOK
+================================================================================
+
+1. Bootstrap & Unit Test
+   cp .env.example .env
+   chmod +x scripts/*.sh
+   ./scripts/autofix.sh
+   ./scripts/validate.sh
+
+   Expected Output:
+   [1/4] Checking shell script syntax...
+     [OK] Shell syntax valid.
+   [2/4] Running Node.js unit tests...
+   PASS: SrinuTechGuru P05 unit tests passed.
+
+2. Run Node.js Locally
+   cd app && npm install && node server.js &
+   curl -sf http://localhost:3000/ | head -c 200 && echo ""
+   curl -sf http://localhost:3000/health && echo ""
+
+   Sample Output:
+   {"service":"srinutechguru-p05-node-cicd","author":"Srinivasulu Kothapeta (SrinuTechGuru)","environment":"dev","version":"1.0.0","message":"Automated Jenkins CI/CD Pipeline is LIVE!"}
+   {"status":"UP","environment":"dev"}
+
+3. Build & Load Docker Image into KinD (cka)
+   ./scripts/build-and-load.sh v1.0.0
+
+4. Deploy to p05-dev via Kustomize
+   kubectl create namespace p05-dev --dry-run=client -o yaml | kubectl apply -f -
+   kubectl apply -k k8s/overlays/dev
+   kubectl rollout status deployment/node-cicd -n p05-dev --timeout=120s
+
+5. Verify Live Pod via Port-Forward
+   kubectl port-forward -n p05-dev svc/node-cicd 3000:3000
+   # Open http://localhost:3000/ and http://localhost:3000/health
+
+6. Cleanup
+   kubectl delete -k k8s/overlays/dev
+
+
+#### Note: Covers fast local validation on your Mac mini before pushing any commit or running Jenkins.
