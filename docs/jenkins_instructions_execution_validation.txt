@@ -1,0 +1,33 @@
+================================================================================
+p05-jenkins-cicd-nodejs-pipeline — JENKINS DIRECT CI/CD RUNBOOK (Jenkinsfile)
+================================================================================
+
+1. Required Jenkins Tools & Credentials (Manage Jenkins)
+   - Tool: NodeJS named "nodejs20"
+   - Credentials:
+       * sonarqube-token      (Secret text)       -> http://localhost:9000
+       * nexus-creds          (Username/Password) -> http://localhost:808
+       * dockerhub-creds      (Username/Password) -> srinutechguru
+       * kind-cka-kubeconfig  (Secret file)       -> ~/.kube/config (kind-cka)
+       * slack-webhook-url    (Secret text)       -> #srinutechguru-cicd
+
+2. Create Pipeline Job
+   - Name: p05-node-cicd-direct
+   - Type: Pipeline
+   - Definition: Pipeline script from SCM (Git)
+   - Repo: https://github.com/srinutechguru/p05-jenkins-cicd-nodejs-pipeline.git
+   - Branch: */main
+   - Script Path: Jenkinsfile
+
+3. Pipeline Flow (13 Stages)
+   Checkout -> npm test -> SonarQube SAST -> Nexus Upload -> Docker Build ->
+   Trivy CVE Scan -> Docker Hub Push -> Deploy dev ->
+   [Manual Approval] qa -> perf -> uat -> pre-prod -> prod
+
+4. Validation
+   - Verify build #1 creates srinutechguru/p05-node-cicd:v1.0.1 on Docker Hub.
+   - Verify p05-dev pods run the new tag:
+       kubectl get deploy node-cicd -n p05-dev -o jsonpath='{.spec.template.spec.containers[0].image}'
+   - Verify Slack notification appears in #srinutechguru-cicd.
+
+####  Note: Checklist for configuring the direct CI/CD job with all 6 manual approval gates.
