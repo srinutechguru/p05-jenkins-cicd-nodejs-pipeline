@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: node-cicd
+  labels:
+    app: node-cicd
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: node-cicd
+  template:
+    metadata:
+      labels:
+        app: node-cicd
+    spec:
+      containers:
+        - name: node-cicd
+          image: srinutechguru/p05-node-cicd:v1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: APP_ENV
+              value: dev
+            - name: PORT
+              value: "3000"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: node-cicd
+  labels:
+    app: node-cicd
+spec:
+  type: ClusterIP
+  selector:
+    app: node-cicd
+  ports:
+    - name: http
+      port: 3000
+      targetPort: 3000
+
+
+#### Note: Both readinessProbe and livenessProbe hit /health on port 3000. Resource requests/limits keep the pods predictable.
