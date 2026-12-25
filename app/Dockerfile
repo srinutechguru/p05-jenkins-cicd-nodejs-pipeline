@@ -23,4 +23,3 @@ HEALTHCHECK --interval=15s --timeout=3s \
 CMD ["node", "server.js"]
 
 
-### Note: Multi-stage build keeps the final image small (--omit=dev), runs as non-root user stguser for container security compliance, and defines a built-in HEALTHCHECK against /health.

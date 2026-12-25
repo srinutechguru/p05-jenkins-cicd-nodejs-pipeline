@@ -99,4 +99,3 @@ pipeline {
   }
 }
 
-#### Note: Jenkinsfile.gitops never runs kubectl apply directly—it pushes the updated newTag to k8s/overlays/dev/kustomization.yaml with [skip ci] so ArgoCD (p05-node-cicd-envs ApplicationSet) reconciles the cluster declaratively.
