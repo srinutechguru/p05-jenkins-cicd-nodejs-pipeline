@@ -180,4 +180,3 @@ pipeline {
 }
 
 
-#### Note: Uses disableConcurrentBuilds() to avoid overlapping KinD rollouts, logRotator to keep Jenkins disk clean, -Dsonar.token (modern SonarQube syntax), || true on optional local services so the pipeline stays resilient if Nexus/SonarQube is stopped, and explicit input gates across qa → prod.

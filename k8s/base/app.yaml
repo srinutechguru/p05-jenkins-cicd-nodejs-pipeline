@@ -62,4 +62,3 @@ spec:
       targetPort: 3000
 
 
-#### Note: Both readinessProbe and livenessProbe hit /health on port 3000. Resource requests/limits keep the pods predictable.
